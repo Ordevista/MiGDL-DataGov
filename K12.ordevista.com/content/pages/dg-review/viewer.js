@@ -96,7 +96,10 @@ const $ = id => document.getElementById(id);
 function applyCss(root) { (root || document).querySelectorAll('[data-css]').forEach(n => { n.style.cssText = n.getAttribute('data-css'); n.removeAttribute('data-css'); }); }
 /* Public copies of this page carry <meta name="dg-demo" content="demo/">: a folder of SYNTHETIC demo files
    (tools/build_site.py). The offline single file has no such folder, so it offers no demo. */
-const DEMO_DIR = (typeof document.querySelector === 'function' && document.querySelector('meta[name="dg-demo"]') || {}).content || '';
+const DEMO_META = typeof document.querySelector === 'function' && document.querySelector('meta[name="dg-demo"]') || null;
+const DEMO_DIR = DEMO_META ? DEMO_META.content : '';
+// ?v= changes whenever the demo data changes, so browsers holding a cached copy fetch the new one.
+const DEMO_V = DEMO_META && DEMO_META.dataset.v ? '?v=' + DEMO_META.dataset.v : '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mean = a => { let s = 0, n = 0; for (const v of a) if (v != null && !Number.isNaN(v)) { s += v; n++; } return n ? s / n : null; };
 const toIndex = m => (m == null ? null : (m - 1) / 3 * 100);
@@ -528,7 +531,7 @@ function emptyState() {
   <p class="fine" data-css="max-width:620px;margin:0 auto">In the Google Sheet that collects the form responses: <b>File → Download → Comma-separated values (.csv)</b>. Then drop the file here or use <b>Load responses…</b>. The file is read inside this browser tab only: this page is blocked from making any network connection, and nothing is saved when you close it.</p>
   <div class="drop" id="drop">Drop a .csv export here<br><span class="fine">or</span><br><button class="btn primary" type="button" data-action="pick-file">Choose file…</button></div>
   <p class="fine">Received a district or ISD/RESA review pack from Ordevista? Open it in the <a href="${VIEWER_URL}">Review Pack Viewer</a>.</p>${DEMO_DIR ? `
-  <p class="demo-try">Just exploring? <button class="btn" type="button" data-action="load-demo">Try it with synthetic demo data</button> or <a href="${DEMO_DIR}DG-demo-responses-SYNTHETIC.csv" download>download the demo export (.csv)</a>.<br><span class="fine">Every district, person, region and answer in the demo is invented. It is not survey data.</span></p>` : ''}</div>`;
+  <p class="demo-try">Just exploring? <button class="btn" type="button" data-action="load-demo">Try it with synthetic demo data</button> or <a href="${DEMO_DIR}DG-demo-responses-SYNTHETIC.csv${DEMO_V}" download="DG-demo-responses-SYNTHETIC.csv">download the demo export (.csv)</a>.<br><span class="fine">Every district, person, region and answer in the demo is invented. It is not survey data.</span></p>` : ''}</div>`;
 }
 
 function renderDash(model) {
@@ -1254,7 +1257,7 @@ function columnMapCard(q) {
     const go = () => { try { show(readPack(window.DG_DEMO_PACKS[kind]), true); } catch (e) { showErr(e.message); } };
     if (window.DG_DEMO_PACKS) return go();
     const sc = document.createElement('script');
-    sc.src = 'demo/demo-packs.js';
+    sc.src = 'demo/demo-packs.js' + DEMO_V; // DEMO_V (shared code) reads the build's version tag
     sc.onload = go;
     sc.onerror = () => showErr('The sample couldn\'t be loaded. Use the download links instead.');
     document.head.appendChild(sc);

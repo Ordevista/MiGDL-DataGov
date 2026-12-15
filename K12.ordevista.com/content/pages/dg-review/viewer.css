@@ -130,7 +130,7 @@ details.tableview summary { cursor: pointer; color: var(--accent); }
 .data.review tr.apart td { background: #fdf0ef; }
 .data.review tr.sumrow td { background: #f6f5f1; }
 .data.review td.n .pill { min-width: 26px; text-align: center; }
-.pill.bad { background: #fde8e8; color: #8a1f1f; } .pill.good { background: #e3f3e3; color: var(--ok-ink); }
+.pill.bad { background: #fde8e8; color: #8a1f1f; } .pill.good { background: #e3f3e3; color: var(--ok-ink); } .pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
 
 /* report */
 .report-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-bottom: 16px; }

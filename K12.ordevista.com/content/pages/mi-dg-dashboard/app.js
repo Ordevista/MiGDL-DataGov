@@ -52,6 +52,7 @@ const CONFIG = {
     contact: /^May we contact/i,
     barrier: /biggest barrier/i,
     freetext: /^Anything you want/i,
+    status: /^(response\s+)?status$/i,   // optional review column added in the Sheet; only "ok" rows are used
   },
   // Known answer options, in form order. Anything else is shown as "Other".
   options: {
@@ -214,6 +215,7 @@ function ingest(text, fileName) {
   ['eem', 'dname', 'region', 'enroll', 'locale', 'role'].forEach(k => { if (col[k] == null) missing.push(k); });
   const get = (r, k) => (col[k] == null ? '' : (r[col[k]] || '').trim());
   const q = { rowsRead: rows.length - 1 - map.headerRow, missingCols: missing, notFound: [], badAnswers: 0, blankAnswers: 0, dupes: 0, profileConflicts: [], freeTextCount: 0, noDistrict: 0,
+    statusCol: col.status != null, excluded: [],
     map, delim: delim === '\t' ? 'tab' : delim, qMissing: missing.filter(m => m[0] === 'Q') };
 
   let recs = [];
@@ -221,6 +223,15 @@ function ingest(text, fileName) {
     const r = rows[i];
     const rawCode = get(r, 'eem');
     const dname = get(r, 'dname');
+    // Status column (if the Sheet has one): only rows marked "ok" are used. Everything else, blank
+    // included, is set aside and listed in Data Check (Analyst view). No Status column: all rows are used.
+    if (col.status != null) {
+      const st = get(r, 'status');
+      if (!/^ok$/i.test(st)) {
+        q.excluded.push({ status: st || '(blank)', dname: dname || '(no name)', code: rawCode, region: get(r, 'region') || 'Not reported', ts: parseTs(get(r, 'ts')) });
+        continue;
+      }
+    }
     const digits = rawCode.replace(/\D/g, '');
     let dk, code = '';
     if (digits.length >= 3 && !/not\s*found/i.test(rawCode)) { code = digits.padStart(5, '0'); dk = 'EEM:' + code; }
@@ -1134,6 +1145,7 @@ function renderCheck(model) {
   <div class="card span-5"><h2>File</h2><dl class="kv">
     <dt>File</dt><dd>${esc(S.fileName)}</dd><dt>Loaded</dt><dd>${S.loadedAt.toLocaleString()}</dd>
     <dt>Rows read</dt><dd>${q.rowsRead}</dd><dt>Resubmissions removed</dt><dd>${q.dupes} <span class="fine">(same email + district: latest kept)</span></dd>
+    <dt>Excluded by Status</dt><dd>${q.statusCol ? `${q.excluded.length} <span class="fine">(Status other than "ok")</span>` : '<span class="fine">No Status column: all rows used</span>'}</dd>
     <dt>Rows without a district</dt><dd>${q.noDistrict}</dd><dt>Responses used</dt><dd>${S.all.length}</dd>
     <dt>Cycles</dt><dd>${Object.entries(cycles).map(([c, n]) => `${esc(c)}: ${n}`).join(' · ')}</dd>
     <dt>Missing columns</dt><dd>${q.missingCols.length ? `<span class="pill bad">${esc(q.missingCols.join(', '))}</span>` : '<span class="pill good">none</span>'}</dd>
@@ -1142,12 +1154,30 @@ function renderCheck(model) {
   </dl></div>
   <div class="card span-7"><h2>Entity codes to match by hand</h2><p class="sub">Respondents who typed NOT FOUND or no code. They are grouped by district name for now. Add the code in the Sheet to merge them properly.</p>
     ${q.notFound.length ? `<table class="data"><thead><tr><th>Code entered</th><th>Name entered</th></tr></thead><tbody>${q.notFound.map(x => `<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td></tr>`).join('')}</tbody></table>` : '<p class="fine">None.</p>'}</div>
+  ${statusCard(q)}
   ${columnMapCard(q)}
   <div class="card span-12"><h2>Districts (${model.districts.length})</h2><p class="sub">Analyst only. Profile conflicts mean respondents from one district gave different profile answers; the most common answer is used.</p>
     <div class="tablewrap"><table class="data"><thead><tr><th>District</th><th>EEM</th><th>Region</th><th class="n">Responses</th><th class="n">Index</th><th>Band</th><th class="n">Disagreements</th><th>Profile conflicts</th><th>Follow-up requested</th></tr></thead><tbody>
     ${model.districts.map(d => `<tr><td>${esc(d.label)}</td><td>${esc(d.code || '—')}</td><td>${esc(d.profile.region)}</td><td class="n">${d.n}</td><td class="n">${fmt(d.index)}</td><td>${esc(bandOf(d.index)?.name || 'Not scored')}</td><td class="n">${d.n >= 2 ? ITEMS.filter(n => d.spread[n] >= S.settings.gap).length : '–'}</td><td>${esc((confl.get(d.dk) || []).join(', '))}</td><td>${d.n >= 2 ? d.recs.filter(r => /^yes/i.test(r.followup)).length + ' of ' + d.n : '–'}</td></tr>`).join('')}
     </tbody></table></div></div>
   </div>`;
+}
+
+function statusCard(q) {
+  if (!q.statusCol) return `<div class="card span-12"><h2>Excluded by Status</h2><p class="sub"><span class="pill warn">No Status column</span> This file has no column headed "Status", so every response is used. Add a Status column in the Sheet and mark reviewed rows "ok" to filter them.</p></div>`;
+  const ex = q.excluded;
+  if (!ex.length) return `<div class="card span-12"><h2>Excluded by Status</h2><p class="sub"><span class="pill good">None</span> Every row's Status is "ok", so every response is used.</p></div>`;
+  const by = new Map(); ex.forEach(x => by.set(x.status, (by.get(x.status) || 0) + 1));
+  const groups = [...by.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const rows = [...ex].sort((a, b) => a.status.localeCompare(b.status) || a.dname.localeCompare(b.dname));
+  return `<div class="card span-12"><h2>Excluded by Status (${ex.length})</h2>
+  <p class="sub">Only rows with Status "ok" are used in the dashboard, reports and review packs. These rows are left out of everything else and shown only here. Rows with a blank Status are excluded too, until someone marks them "ok" in the Sheet.</p>
+  <table class="data"><thead><tr><th>Status</th><th class="n">Responses</th></tr></thead><tbody>
+  ${groups.map(([st, n]) => `<tr><td>${esc(st)}</td><td class="n">${n}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="tablewrap"><table class="data"><thead><tr><th>Status</th><th>District entered</th><th>EEM</th><th>Region</th><th>Submitted</th></tr></thead><tbody>
+  ${rows.map(x => `<tr><td>${esc(x.status)}</td><td>${esc(x.dname)}</td><td>${esc(x.code || '—')}</td><td>${esc(x.region)}</td><td>${x.ts ? x.ts.toLocaleDateString() : '—'}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
 }
 
 function columnMapCard(q) {

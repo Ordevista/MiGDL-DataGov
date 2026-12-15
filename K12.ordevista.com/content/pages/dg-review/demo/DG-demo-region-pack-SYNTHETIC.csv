@@ -1,0 +1,115 @@
+DG Self-Assessment region review pack,format 1
+ISD/RESA region,Synthetic Region C
+Cycle,2026–27
+Participating districts,31
+Responses,50
+Districts with 2+ respondents,11
+Districts statewide,186
+Minimum districts per group,5
+Statewide average needs (districts),30
+Disagreement gap (points),2
+Prepared,2026-12-15
+
+Section,Question,Practice,Answered 1,Answered 2,Answered 3,Answered 4,Outside my area,Region average,Statewide average,Districts with answers apart
+Summary,Index,Confidence Index (0–100),,,,,,49.7,49.6,
+Summary,LS,Leadership & Strategy (0–100),,,,,,55.9,55.1,
+Summary,DM,Data Management (0–100),,,,,,37,37,
+Summary,SP,Security & Privacy (0–100),,,,,,53.5,55.9,
+Summary,DU,Data Use & Sharing (0–100),,,,,,53.4,50.9,
+Leadership & Strategy,Q1,Named data owner,3,13,16,13,5,2.83,2.81,7
+Leadership & Strategy,Q2,Governance body and cadence,9,19,12,3,7,2.21,2.17,1
+Leadership & Strategy,Q3,Board-adopted policy,3,13,11,15,8,3.02,2.92,4
+Data Management,Q4,Data inventory,5,26,10,3,6,2.22,2.31,1
+Data Management,Q5,Retention schedule,13,20,10,2,5,2.04,2,1
+Data Management,Q6,Secure disposal,14,19,12,1,4,2.05,2.04,1
+Security & Privacy,Q7,Access control and review,7,17,16,5,5,2.47,2.74,2
+Security & Privacy,Q8,Staff awareness training,3,14,15,15,3,2.92,2.96,5
+Security & Privacy,Q9,Incident response plan,6,21,12,5,6,2.38,2.34,1
+Data Use & Sharing,Q10,Service provider inventory,19,12,10,3,6,1.87,1.96,5
+Data Use & Sharing,Q11,Data privacy agreements,3,7,22,11,7,3,2.99,3
+Data Use & Sharing,Q12,Parent transparency,2,13,15,11,9,2.89,2.65,0
+
+District,EEM code,Responses
+Synthetic District 012,98020,2
+Synthetic District 014,98440,2
+Synthetic District 030,99336,3
+Synthetic District 032,91047,2
+Synthetic District 034,95739,1
+Synthetic District 036,96374,2
+Synthetic District 037,95415,2
+Synthetic District 046,99512,3
+Synthetic District 050,94283,3
+Synthetic District 051,94678,1
+Synthetic District 056,99589,1
+Synthetic District 060,97281,3
+Synthetic District 061,94389,4
+Synthetic District 068,90463,1
+Synthetic District 076,95337,1
+Synthetic District 085,91291,4
+Synthetic District 090,94523,1
+Synthetic District 096,98541,1
+Synthetic District 102,90770,1
+Synthetic District 122,98290,1
+Synthetic District 150,95573,1
+Synthetic District 151,99146,1
+Synthetic District 152,97715,1
+Synthetic District 162,91993,1
+Synthetic District 164,99865,1
+Synthetic District 169,90757,1
+Synthetic District 181,99692,1
+Synthetic District 186,95583,1
+Synthetic ISD 010,98939,1
+Synthetic ISD 029,92568,1
+Synthetic ISD 136,99935,1
+
+Response,Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10,Q11,Q12
+R1,4,Outside,3,2,3,3,3,Outside,3,4,3,Outside
+R2,2,Outside,2,2,2,3,3,2,2,3,3,3
+R3,2,2,3,2,1,2,3,2,1,Outside,4,2
+R4,Outside,2,4,3,1,3,3,4,3,Outside,4,4
+R5,4,3,4,3,2,1,2,3,2,1,3,Outside
+R6,2,Outside,2,1,1,2,Outside,3,1,1,2,2
+R7,3,2,4,Outside,Outside,2,3,4,2,2,4,4
+R8,2,1,1,2,2,2,2,1,3,3,3,2
+R9,3,1,3,1,3,1,3,3,2,Outside,3,4
+R10,3,2,4,2,2,1,2,4,3,4,3,3
+R11,1,2,2,2,3,Outside,1,4,Outside,1,3,Outside
+R12,Outside,Outside,Outside,2,2,2,2,2,3,2,3,2
+R13,3,Outside,4,3,3,1,3,4,3,2,4,4
+R14,2,1,4,2,Outside,2,3,3,2,Outside,3,3
+R15,Outside,1,2,2,1,1,2,2,2,1,3,Outside
+R16,4,3,4,2,2,2,4,2,3,3,3,3
+R17,4,2,2,3,2,2,2,3,Outside,2,4,3
+R18,2,2,2,2,2,2,3,3,2,2,4,2
+R19,Outside,2,2,2,Outside,1,Outside,Outside,2,2,3,Outside
+R20,3,1,3,2,3,1,3,4,2,1,1,3
+R21,2,2,Outside,2,2,2,2,2,3,3,3,3
+R22,3,3,2,1,3,3,1,3,2,1,Outside,3
+R23,4,2,3,2,2,3,4,3,2,Outside,3,3
+R24,3,2,Outside,3,2,Outside,3,4,Outside,1,2,3
+R25,3,2,3,2,Outside,1,Outside,2,2,1,2,3
+R26,2,2,4,2,2,3,Outside,4,3,2,4,Outside
+R27,4,3,4,Outside,4,4,3,4,3,4,4,4
+R28,3,2,2,2,3,3,2,3,4,Outside,3,3
+R29,1,3,1,2,1,2,3,3,2,1,3,2
+R30,3,Outside,2,2,1,1,1,1,1,1,3,2
+R31,2,2,4,3,2,2,1,2,2,2,2,2
+R32,3,4,3,Outside,2,2,4,3,4,1,Outside,2
+R33,3,Outside,Outside,3,2,2,2,4,2,1,Outside,3
+R34,3,1,1,Outside,1,2,1,2,1,1,1,1
+R35,4,3,4,4,2,2,2,2,2,3,4,4
+R36,2,4,4,3,4,3,3,4,2,1,Outside,4
+R37,4,4,Outside,Outside,1,3,2,4,Outside,3,3,4
+R38,2,2,Outside,2,1,2,Outside,2,3,3,3,2
+R39,2,2,Outside,2,Outside,1,2,3,2,2,3,2
+R40,2,3,Outside,1,2,2,1,2,2,3,3,4
+R41,3,3,3,2,1,1,3,2,Outside,2,Outside,3
+R42,4,2,4,2,1,2,2,3,2,1,1,2
+R43,4,3,4,4,3,Outside,4,4,4,2,2,4
+R44,3,1,3,Outside,3,1,2,2,2,3,2,4
+R45,1,1,2,1,1,1,1,3,1,1,2,1
+R46,Outside,1,2,2,1,1,2,1,1,1,Outside,2
+R47,4,2,2,3,2,3,4,4,4,1,4,Outside
+R48,3,3,4,4,3,3,3,4,4,2,4,Outside
+R49,4,3,3,2,2,Outside,2,Outside,Outside,3,3,3
+R50,4,3,3,3,2,3,2,3,3,1,Outside,Outside

@@ -82,7 +82,7 @@ const domainOf = q => CONFIG.domains.find(d => d.items.includes(q));
 
 /* ===================================================================================== */
 const S = {
-  fileName: '', loadedAt: null, all: [], quality: null, cycle: 'all',
+  fileName: '', loadedAt: null, all: [], quality: null, cycle: 'all', demo: false,
   view: 'stakeholder', tab: 'dash', dim: 'region',
   settings: Object.assign({}, CONFIG.defaults),
   report: { scope: 'state', target: '', anonymize: false, perResp: true, listDistricts: true, email: null },
@@ -93,6 +93,9 @@ const $ = id => document.getElementById(id);
 /* Templates write data-css="…" instead of style="…": the website's CSP (style-src 'self') blocks style
    attributes, but styles set through the CSSOM are allowed. Call after inserting rendered markup. */
 function applyCss(root) { (root || document).querySelectorAll('[data-css]').forEach(n => { n.style.cssText = n.getAttribute('data-css'); n.removeAttribute('data-css'); }); }
+/* Public copies of this page carry <meta name="dg-demo" content="demo/">: a folder of SYNTHETIC demo files
+   (tools/build_site.py). The offline single file has no such folder, so it offers no demo. */
+const DEMO_DIR = (typeof document.querySelector === 'function' && document.querySelector('meta[name="dg-demo"]') || {}).content || '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mean = a => { let s = 0, n = 0; for (const v of a) if (v != null && !Number.isNaN(v)) { s += v; n++; } return n ? s / n : null; };
 const toIndex = m => (m == null ? null : (m - 1) / 3 * 100);
@@ -513,7 +516,8 @@ function emptyState() {
   return `<div class="empty"><h2>Load the latest response export</h2>
   <p class="fine" data-css="max-width:620px;margin:0 auto">In the Google Sheet that collects the form responses: <b>File → Download → Comma-separated values (.csv)</b>. Then drop the file here or use <b>Load responses…</b>. The file is read inside this browser tab only: this page is blocked from making any network connection, and nothing is saved when you close it.</p>
   <div class="drop" id="drop">Drop a .csv export here<br><span class="fine">or</span><br><button class="btn primary" type="button" data-action="pick-file">Choose file…</button></div>
-  <p class="fine">Received a district or ISD/RESA review pack from Ordevista? Open it in the <a href="${VIEWER_URL}">Review Pack Viewer</a>.</p></div>`;
+  <p class="fine">Received a district or ISD/RESA review pack from Ordevista? Open it in the <a href="${VIEWER_URL}">Review Pack Viewer</a>.</p>${DEMO_DIR ? `
+  <p class="demo-try">Just exploring? <button class="btn" type="button" data-action="load-demo">Try it with synthetic demo data</button> or <a href="${DEMO_DIR}DG-demo-responses-SYNTHETIC.csv" download>download the demo export (.csv)</a>.<br><span class="fine">Every district, person, region and answer in the demo is invented. It is not survey data.</span></p>` : ''}</div>`;
 }
 
 function renderDash(model) {
@@ -1172,7 +1176,8 @@ function columnMapCard(q) {
   const mount = (el, html) => { el.innerHTML = html; applyCss(el); el.querySelectorAll('thead th').forEach(th => th.setAttribute('scope', 'col')); };
   const showErr = msg => { $('err').textContent = msg; $('status').textContent = 'No file open.'; };
 
-  function show(pack) {
+  function show(pack, demo) {
+    $('demoBanner').classList.toggle('hidden', !demo);
     S.settings.gap = pack.meta.gap || 2;
     current = pack.kind === 'region' ? regionReviewHTML(pack) : reviewHTML(pack);
     const name = pack.kind === 'region' ? pack.meta.region : pack.meta.label;
@@ -1196,6 +1201,7 @@ function columnMapCard(q) {
 
   function closeFile() {
     current = null;
+    $('demoBanner').classList.add('hidden');
     $('reportBody').innerHTML = '';
     $('out').classList.add('hidden');
     $('intro').classList.remove('hidden');
@@ -1212,6 +1218,20 @@ function columnMapCard(q) {
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(current.text).then(done, fallback); else fallback();
   }
 
+  // Sample packs ship as a same-origin script (demo/demo-packs.js sets window.DG_DEMO_PACKS): the CSP
+  // (connect-src 'none') blocks fetch(), but script-src 'self' allows loading a script from the site.
+  function openDemo(kind) {
+    const go = () => { try { show(readPack(window.DG_DEMO_PACKS[kind]), true); } catch (e) { showErr(e.message); } };
+    if (window.DG_DEMO_PACKS) return go();
+    const sc = document.createElement('script');
+    sc.src = 'demo/demo-packs.js';
+    sc.onload = go;
+    sc.onerror = () => showErr('The sample couldn\'t be loaded. Use the download links instead.');
+    document.head.appendChild(sc);
+  }
+
+  $('demoDistrict').addEventListener('click', () => openDemo('district'));
+  $('demoRegion').addEventListener('click', () => openDemo('region'));
   $('openBtn').addEventListener('click', () => $('fileIn').click());
   $('chooseBtn').addEventListener('click', () => $('fileIn').click());
   $('fileIn').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });

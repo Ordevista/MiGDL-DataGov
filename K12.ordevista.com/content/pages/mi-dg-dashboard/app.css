@@ -62,6 +62,9 @@ select, input[type=number] { border: 1px solid var(--control); border-radius: 8p
 .banner { border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px; font-size: 14px; }
 .banner.analyst { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #f0d9a0; }
 .banner.info { background: #eef4fc; color: #163e70; border: 1px solid #cfe0f6; }
+.banner.demo { background: #f3eefb; color: #3d1f6e; border: 1px solid #c9b6ea; }
+.demo-try { margin-top: 18px; }
+.demo-try .btn { margin: 0 4px; }
 
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
 .card { background: var(--card); border: 1px solid var(--ring); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
@@ -158,6 +161,7 @@ details.tableview summary { cursor: pointer; color: var(--accent); }
   @page { margin: 14mm; }
   html, body { background: #fff; font-size: 12px; }
   header.app, .tabs, .skip, .banner, .report-controls, .noprint, #tip { display: none !important; }
+  .banner.demo:not(.hidden) { display: block !important; } /* printouts of demo data stay labeled */
   .wrap { max-width: none; padding: 0; }
   .report { border: 0; padding: 0; }
   .card { break-inside: avoid; border-color: #ddd; }

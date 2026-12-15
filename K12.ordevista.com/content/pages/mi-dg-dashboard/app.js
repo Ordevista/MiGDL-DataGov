@@ -82,7 +82,7 @@ const domainOf = q => CONFIG.domains.find(d => d.items.includes(q));
 
 /* ===================================================================================== */
 const S = {
-  fileName: '', loadedAt: null, all: [], quality: null, cycle: 'all',
+  fileName: '', loadedAt: null, all: [], quality: null, cycle: 'all', demo: false,
   view: 'stakeholder', tab: 'dash', dim: 'region',
   settings: Object.assign({}, CONFIG.defaults),
   report: { scope: 'state', target: '', anonymize: false, perResp: true, listDistricts: true, email: null },
@@ -93,6 +93,9 @@ const $ = id => document.getElementById(id);
 /* Templates write data-css="…" instead of style="…": the website's CSP (style-src 'self') blocks style
    attributes, but styles set through the CSSOM are allowed. Call after inserting rendered markup. */
 function applyCss(root) { (root || document).querySelectorAll('[data-css]').forEach(n => { n.style.cssText = n.getAttribute('data-css'); n.removeAttribute('data-css'); }); }
+/* Public copies of this page carry <meta name="dg-demo" content="demo/">: a folder of SYNTHETIC demo files
+   (tools/build_site.py). The offline single file has no such folder, so it offers no demo. */
+const DEMO_DIR = (typeof document.querySelector === 'function' && document.querySelector('meta[name="dg-demo"]') || {}).content || '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mean = a => { let s = 0, n = 0; for (const v of a) if (v != null && !Number.isNaN(v)) { s += v; n++; } return n ? s / n : null; };
 const toIndex = m => (m == null ? null : (m - 1) / 3 * 100);
@@ -513,7 +516,8 @@ function emptyState() {
   return `<div class="empty"><h2>Load the latest response export</h2>
   <p class="fine" data-css="max-width:620px;margin:0 auto">In the Google Sheet that collects the form responses: <b>File → Download → Comma-separated values (.csv)</b>. Then drop the file here or use <b>Load responses…</b>. The file is read inside this browser tab only: this page is blocked from making any network connection, and nothing is saved when you close it.</p>
   <div class="drop" id="drop">Drop a .csv export here<br><span class="fine">or</span><br><button class="btn primary" type="button" data-action="pick-file">Choose file…</button></div>
-  <p class="fine">Received a district or ISD/RESA review pack from Ordevista? Open it in the <a href="${VIEWER_URL}">Review Pack Viewer</a>.</p></div>`;
+  <p class="fine">Received a district or ISD/RESA review pack from Ordevista? Open it in the <a href="${VIEWER_URL}">Review Pack Viewer</a>.</p>${DEMO_DIR ? `
+  <p class="demo-try">Just exploring? <button class="btn" type="button" data-action="load-demo">Try it with synthetic demo data</button> or <a href="${DEMO_DIR}DG-demo-responses-SYNTHETIC.csv" download>download the demo export (.csv)</a>.<br><span class="fine">Every district, person, region and answer in the demo is invented. It is not survey data.</span></p>` : ''}</div>`;
 }
 
 function renderDash(model) {
@@ -1170,7 +1174,7 @@ function render() {
   // header status
   if (S.all.length) {
     const nd = new Set(model.recs.map(r => r.dk)).size;
-    $('status').innerHTML = `<b>${model.recs.length}</b> responses · <b>${nd}</b> districts · ${esc(S.fileName)}`;
+    $('status').innerHTML = `${S.demo ? '<b>Demo data</b> · ' : ''}<b>${model.recs.length}</b> responses · <b>${nd}</b> districts · ${esc(S.fileName)}`;
   } else $('status').textContent = 'No data loaded.';
   const cycles = [...new Set(S.all.map(r => r.cycle))].sort();
   const cs = $('cycleSel');
@@ -1179,6 +1183,7 @@ function render() {
   // view mode
   $('vStake').classList.toggle('on', !isAnalyst()); $('vAnal').classList.toggle('on', isAnalyst());
   $('analystBanner').classList.toggle('hidden', !isAnalyst());
+  $('demoBanner').classList.toggle('hidden', !(S.demo && S.all.length));
   document.querySelectorAll('.analyst-only').forEach(e => e.classList.toggle('hidden', !isAnalyst()));
   if (!isAnalyst() && S.tab === 'check') S.tab = 'dash';
   document.querySelectorAll('#tabs [role=tab]').forEach(b => { const on = b.dataset.tab === S.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
@@ -1194,7 +1199,7 @@ function readFile(file) {
   if (!file) return;
   if (!/\.csv$/i.test(file.name)) { alert('Please choose a .csv export (in Google Sheets: File → Download → Comma-separated values).'); return; }
   const fr = new FileReader();
-  fr.onload = () => ingest(String(fr.result), file.name);
+  fr.onload = () => { S.demo = false; ingest(String(fr.result), file.name); };
   fr.readAsText(file);
 }
 function wireDrop() {
@@ -1211,11 +1216,24 @@ function copyText(t, btn) {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
 }
 
+// The demo export ships as a same-origin script (demo-data.js sets window.DG_DEMO): the page's CSP
+// (connect-src 'none') blocks fetch(), but script-src 'self' allows loading a script from the site.
+function loadDemo(btn) {
+  const go = () => { S.demo = true; ingest(window.DG_DEMO.responses, window.DG_DEMO.name); $('demoBanner').focus(); };
+  if (window.DG_DEMO) return go();
+  if (btn) { btn.disabled = true; btn.textContent = 'Loading demo…'; }
+  const sc = document.createElement('script');
+  sc.src = DEMO_DIR + 'demo-data.js';
+  sc.onload = go;
+  sc.onerror = () => { if (btn) { btn.disabled = false; btn.textContent = 'Try it with synthetic demo data'; } alert('The demo data could not be loaded. Use the download link instead.'); };
+  document.head.appendChild(sc);
+}
 $('loadBtn').onclick = () => $('fileIn').click();
 document.addEventListener('click', e => { // delegated: no inline onclick attributes (CSP)
   const a = e.target.closest && e.target.closest('[data-action]'); if (!a) return;
   if (a.dataset.action === 'pick-file') $('fileIn').click();
   if (a.dataset.action === 'copy-headers') copyText(window.__headerList, a);
+  if (a.dataset.action === 'load-demo' && DEMO_DIR) loadDemo(a);
 });
 $('fileIn').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
 document.addEventListener('dragover', e => e.preventDefault());

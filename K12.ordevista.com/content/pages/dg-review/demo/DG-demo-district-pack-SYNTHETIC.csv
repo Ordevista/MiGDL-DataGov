@@ -1,0 +1,32 @@
+DG Self-Assessment district review pack,format 1
+District,Synthetic District 072
+EEM code,98338
+ISD/RESA region,Synthetic Region H
+Cycle,2026–27
+Responses,5
+Respondent columns,One per respondent
+Districts in region,14
+Districts statewide,186
+Regional average needs (districts),5
+Statewide average needs (districts),30
+Disagreement gap (points),2
+Prepared,2026-12-15
+
+Section,Question,Practice,Respondent A,Respondent B,Respondent C,Respondent D,Respondent E,Spread,District average,ISD/RESA average,Statewide average
+Summary,Index,Confidence Index (0–100),24,14,37,22,30,,24.4,51.7,49.6
+Summary,LS,Leadership & Strategy (0–100),22,11,33,11,33,,21.1,62.2,55.1
+Summary,DM,Data Management (0–100),0,0,11,0,17,,5,38.8,37
+Summary,SP,Security & Privacy (0–100),33,11,33,44,44,,33.3,63.1,55.9
+Summary,DU,Data Use & Sharing (0–100),50,33,67,33,22,,38.3,43.9,50.9
+Leadership & Strategy,Q1,Named data owner,2,2,3,2,2,1,2.2,2.93,2.81
+Leadership & Strategy,Q2,Governance body and cadence,1,1,1,1,2,1,1.2,2.57,2.17
+Leadership & Strategy,Q3,Board-adopted policy,2,1,Outside,1,2,1,1.5,2.97,2.92
+Data Management,Q4,Data inventory,1,1,1,1,1,,1,2.24,2.31
+Data Management,Q5,Retention schedule,1,1,2,1,Outside,1,1.25,2.13,2
+Data Management,Q6,Secure disposal,1,1,1,1,2,1,1.2,2.16,2.04
+Security & Privacy,Q7,Access control and review,3,2,2,3,2,1,2.4,3.32,2.74
+Security & Privacy,Q8,Staff awareness training,1,1,2,2,2,1,1.6,2.88,2.96
+Security & Privacy,Q9,Incident response plan,2,1,Outside,2,3,2,2,2.61,2.34
+Data Use & Sharing,Q10,Service provider inventory,Outside,1,2,1,1,1,1.25,1.84,1.96
+Data Use & Sharing,Q11,Data privacy agreements,3,3,4,3,2,2,3,2.75,2.99
+Data Use & Sharing,Q12,Parent transparency,2,2,3,2,2,1,2.2,2.28,2.65
